@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SK Nails26</title>
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f8f8ff; }
+    header { background:linear-gradient(90deg,#caa7ff,#8fd3f4); padding:20px; text-align:center; color:white; }
+    h1 { margin:0; }
+    .container { padding:20px; }
+    .services { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; }
+    .card { background:white; padding:15px; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,0.1); text-align:center; }
+    button { background:#caa7ff; color:white; border:none; padding:10px; border-radius:10px; cursor:pointer; }
+    form { margin-top:30px; background:white; padding:20px; border-radius:15px; }
+    input, select { width:100%; padding:10px; margin:10px 0; border-radius:8px; border:1px solid #ccc; }
+  </style>
+</head>
+<body><header>
+  <h1>SK Nails26</h1>
+  <p>L'art de sublimer vos ongles</p>
+</header><div class="container">  <h2>Prestations</h2>
+  <div class="services"><div class="card">Pose américaine<br><strong>45€</strong></div>
+<div class="card">Semi-permanent<br><strong>15€</strong></div>
+<div class="card">Nails arts<br><strong>25€</strong></div>
+<div class="card">French<br><strong>15€</strong></div>
+<div class="card">Babyboomer<br><strong>30€</strong></div>
+<div class="card">Dépose<br><strong>40€</strong></div>
+
+  </div>  <h2>Prendre rendez-vous</h2>
+  <form id="bookingForm">
+    <input type="text" placeholder="Nom" required>
+    <input type="email" placeholder="Email" required>
+    <input type="date" required>
+    <select id="service">
+      <option value="45">Pose américaine - 45€</option>
+      <option value="15">Semi-permanent - 15€</option>
+      <option value="25">Nails arts - 25€</option>
+      <option value="15">French - 15€</option>
+      <option value="30">Babyboomer - 30€</option>
+      <option value="40">Dépose - 40€</option>
+    </select>
+    <button type="button" onclick="pay()">Payer & Réserver</button>
+  </form></div><script>
+  const stripe = Stripe('YOUR_PUBLIC_STRIPE_KEY');
+
+  function pay() {
+    const price = document.getElementById('service').value;
+
+    fetch('/create-checkout-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: price })
+    })
+    .then(res => res.json())
+    .then(data => {
+      return stripe.redirectToCheckout({ sessionId: data.id });
+    });
+  }
+</script></body>
+</html>
